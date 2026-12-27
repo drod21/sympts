@@ -1,61 +1,128 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { PrimaryPillButton } from "@/components/onboarding/onboarding-primitives";
+import { useOnboarding } from "@/components/onboarding/onboarding-store";
+import { CircularProgressRing, EmotionVesselSvg } from "@/components/onboarding/organic-shapes";
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { WebBadge } from "@/components/web-badge";
+import { QUADRANTS } from "@/constants/onboarding-data";
+import { BottomTabInset, Fonts, MaxContentWidth, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 
 export default function HomeScreen() {
+  const theme = useTheme();
+  const { lastCheckIn, resetOnboarding } = useOnboarding();
+
+  const emotion = lastCheckIn?.emotion ?? null;
+  const quad = emotion ? QUADRANTS[emotion.quadrant] : QUADRANTS["high-pleasant"];
+  const allTags = [
+    ...(lastCheckIn?.activities ?? []),
+    ...(lastCheckIn?.companions ?? []),
+    ...(lastCheckIn?.location ?? []),
+  ];
+
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.heroHeader}>
+            <Text
+              accessibilityRole="header"
+              style={[styles.heroTitle, { color: theme.text, fontFamily: Fonts.serif }]}
+            >
+              How are you feeling right now?
+            </Text>
+          </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+          {/* Main check-in ring (inspired by 0:57 post-onboarding home view) */}
+          <Pressable
+            onPress={resetOnboarding}
+            accessibilityRole="button"
+            accessibilityLabel="Start a new check-in or replay onboarding"
+            style={styles.ringWrapper}
+          >
+            <CircularProgressRing
+              size={220}
+              strokeWidth={22}
+              progress={emotion ? 0.68 : 0.25}
+              color={quad.color}
+              trackColor={theme.backgroundElement}
+              animateOnMount={false}
+            />
+            <View style={styles.ringCenterContent} pointerEvents="none">
+              <View style={[styles.plusCircle, { backgroundColor: theme.text }]}>
+                <Text style={[styles.plusGlyph, { color: theme.background }]}>+</Text>
+              </View>
+              <ThemedText type="smallBold">Check in</ThemedText>
+            </View>
+          </Pressable>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+          {/* Latest check-in summary card */}
+          {emotion ? (
+            <View
+              style={[
+                styles.summaryCard,
+                {
+                  backgroundColor: theme.backgroundElement,
+                  borderColor: theme.backgroundSelected,
+                },
+              ]}
+            >
+              <View style={styles.summaryTopRow}>
+                <EmotionVesselSvg quadrant={emotion.quadrant} color={quad.color} size={44} />
+                <View style={styles.summaryTitleCol}>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Latest check-in
+                  </ThemedText>
+                  <Text
+                    style={[styles.summaryEmotion, { color: theme.text, fontFamily: Fonts.serif }]}
+                  >
+                    {emotion.label}
+                  </Text>
+                </View>
+              </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
+              <ThemedText type="small" themeColor="textSecondary">
+                {emotion.definition}
+              </ThemedText>
+
+              {lastCheckIn?.note ? (
+                <Text
+                  selectable
+                  style={[styles.summaryNote, { color: theme.text, fontFamily: Fonts.sans }]}
+                >
+                  “{lastCheckIn.note}”
+                </Text>
+              ) : null}
+
+              {allTags.length > 0 ? (
+                <View style={styles.tagRow}>
+                  {allTags.map((tag) => (
+                    <View
+                      key={tag}
+                      style={[styles.tagPill, { backgroundColor: theme.backgroundSelected }]}
+                    >
+                      <Text style={[styles.tagText, { color: theme.text, fontFamily: Fonts.sans }]}>
+                        {tag}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+
+          <View style={styles.replayWrap}>
+            <PrimaryPillButton label="Replay Onboarding" onPress={resetOnboarding} />
+          </View>
+
+          {Platform.OS === "web" && <WebBadge />}
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
@@ -64,35 +131,100 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
   },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
+    width: "100%",
     maxWidth: MaxContentWidth,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
+  scrollContent: {
+    flexGrow: 1,
     paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.four,
+    paddingBottom: BottomTabInset + Spacing.four,
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: Spacing.four,
   },
-  title: {
-    textAlign: 'center',
+  heroHeader: {
+    width: "100%",
+    alignItems: "center",
   },
-  code: {
-    textTransform: 'uppercase',
+  heroTitle: {
+    fontSize: 32,
+    lineHeight: 38,
+    fontWeight: "600",
+    textAlign: "center",
+    letterSpacing: -0.4,
+    maxWidth: 320,
   },
-  stepContainer: {
+  ringWrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ringCenterContent: {
+    position: "absolute",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  plusCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  plusGlyph: {
+    fontSize: 24,
+    fontWeight: "600",
+    lineHeight: 26,
+  },
+  summaryCard: {
+    width: "100%",
+    maxWidth: 420,
+    borderRadius: 24,
+    borderCurve: "continuous",
+    borderWidth: 1,
+    padding: Spacing.three,
+    gap: Spacing.two,
+  },
+  summaryTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  },
+  summaryTitleCol: {
+    flex: 1,
+  },
+  summaryEmotion: {
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: "600",
+  },
+  summaryNote: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontStyle: "italic",
+  },
+  tagRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    paddingTop: Spacing.one,
+  },
+  tagPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  tagText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  replayWrap: {
+    width: "100%",
+    maxWidth: 420,
   },
 });
