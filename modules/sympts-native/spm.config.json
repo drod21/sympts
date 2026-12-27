@@ -1,0 +1,11 @@
+{
+  "products": [
+    {
+      "name": "SymptsNative",
+      "podName": "SymptsNative",
+      "sourceOnly": true,
+      "platforms": ["iOS(\"16.4\")"],
+      "targets": [{ "type": "swift", "name": "SymptsNative", "path": "ios" }]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "printWidth": 100,
+  "trailingComma": "es5",
+  "bracketSameLine": true,
+  "ignorePatterns": ["dist/**", ".expo/**", "ios/**", "android/**", "pnpm-lock.yaml"]
+}

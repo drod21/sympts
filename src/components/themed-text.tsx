@@ -1,7 +1,8 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
-
 import { Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { Text as NativeText } from '@expo/ui';
+import { ComponentProps } from 'react';
+import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
 export type ThemedTextProps = TextProps & {
   type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
@@ -12,6 +13,12 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
   const theme = useTheme();
 
   return <Text style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+}
+
+export function NativeThemedText({ themeColor, children, ...rest }: ThemedTextProps & ComponentProps<typeof NativeText>) {
+  const theme = useTheme();
+
+  return <NativeText textStyle={{ color: theme[themeColor ?? 'text'] }} {...rest}>{children}</NativeText>;
 }
 
 const styles = StyleSheet.create({

@@ -1,30 +1,67 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
+ * App theme tokens combining Nordic Mist & Teal / Stitch Vespera Health palettes
+ * with shared spacing, radius, and border scales.
  */
 
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import { HealthPalettes } from './health-theme';
+import { BorderWidth, IconSize, Opacity, Radius, Space, Target } from './scale';
+import { UiColor } from './surface';
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    ...HealthPalettes.light,
+    card: HealthPalettes.light.surfaceContainerLowest,
+    border: HealthPalettes.light.outlineVariant,
+    borderSubtle: HealthPalettes.light.outlineVariant,
+    muted: HealthPalettes.light.surfaceContainerLow,
+    primarySoft: HealthPalettes.light.primaryContainer,
+    primaryBorder: HealthPalettes.light.primary,
+    text: HealthPalettes.light.onSurface,
+    background: HealthPalettes.light.surface,
+    backgroundElement: HealthPalettes.light.surfaceContainerLowest,
+    backgroundSelected: HealthPalettes.light.surfaceContainerLow,
+    textSecondary: HealthPalettes.light.onSurfaceVariant,
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    ...HealthPalettes.dark,
+    card: HealthPalettes.dark.surfaceContainerLowest,
+    border: HealthPalettes.dark.outlineVariant,
+    borderSubtle: HealthPalettes.dark.outlineVariant,
+    muted: HealthPalettes.dark.surfaceContainerHigh,
+    primarySoft: HealthPalettes.dark.primaryContainer,
+    primaryBorder: HealthPalettes.dark.primary,
+    text: HealthPalettes.dark.onSurface,
+    background: HealthPalettes.dark.surface,
+    backgroundElement: HealthPalettes.dark.surfaceContainerLowest,
+    backgroundSelected: HealthPalettes.dark.surfaceContainerLow,
+    textSecondary: HealthPalettes.dark.onSurfaceVariant,
   },
 } as const;
 
+export type ThemeColors = (typeof Colors)['light'] | (typeof Colors)['dark'];
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+export const Theme = {
+  ...Colors,
+  ...UiColor,
+  spacing: Space,
+  radius: Radius,
+  borderWidth: BorderWidth,
+  opacity: Opacity,
+  iconSize: IconSize,
+  target: Target,
+  ui: {
+    radius: {
+      control: 12,
+      card: 16,
+      sheet: 24,
+    },
+  },
+} as const;
 
 export const Fonts = Platform.select({
   ios: {
