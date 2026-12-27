@@ -1,0 +1,11 @@
+{
+  "products": [
+    {
+      "name": "OnboardingFlow",
+      "podName": "OnboardingFlow",
+      "sourceOnly": true,
+      "platforms": ["iOS(\"16.4\")"],
+      "targets": [{ "type": "swift", "name": "OnboardingFlow", "path": "ios" }]
+    }
+  ]
+}

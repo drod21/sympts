@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "useCocoaPods": false
+      "useCocoaPods": false,
+      "bundleIdentifier": "com.drod2169.2026-12-26-scaffold-a-new-expo-project-01c6a52a"
     },
     "android": {
       "adaptiveIcon": {
